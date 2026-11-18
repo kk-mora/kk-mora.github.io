@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tatiana Armina — copywriter and editor, Berlin</title>
+<meta name="description" content="Tatiana Armina, copywriter and editor in Berlin. Commercial pages, SEO articles and landing page structure in English and Russian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<style>
+/* same system as kikim0ra.de: paper, ink, one working column and a narrow margin on the right */
+:root {
+  --paper: #ECECE7;
+  --ink: #262522;
+  --muted: #6f6d67;      /* a little darker than the main site's #8a8882, for small text contrast */
+  --rule: #d3d2cb;
+  --marker: #e3dcbf;
+  --body: "Golos Text", "Helvetica Neue", Arial, sans-serif;
+  --read: "Literata", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); }
+body { color: var(--ink); font: 15px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+p { margin: 0; }
+.page { max-width: 1060px; margin: 0 auto; padding: 0 28px 40px; }
+
+/* header: one line */
+.hd { display: flex; align-items: baseline; gap: 20px; padding: 22px 0 14px; border-bottom: 1px solid var(--rule); }
+.title { font-weight: 500; font-size: 1rem; text-decoration: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-left: auto; font-size: .92rem; }
+.nav a { color: var(--muted); text-decoration: none; padding-bottom: 1px; }
+.nav a:hover { color: var(--ink); border-bottom: 1px solid var(--ink); }
+
+/* frame: work + margin */
+.bd { display: grid; grid-template-columns: minmax(0, 1fr) 230px; }
+.mn { padding: 28px 36px 28px 0; min-width: 0; }
+.mg { border-left: 1px solid var(--rule); padding: 28px 0 28px 20px; font-size: .9rem; }
+.mt { font-size: .78rem; color: var(--muted); margin: 0 0 6px; letter-spacing: .02em; }
+.mg > div + div { margin-top: 20px; }
+.mg a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.mg a:hover { border-color: var(--ink); }
+.mg ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.lead { font: 1.22rem/1.6 var(--read); max-width: 58ch; }
+.lead + .lead { margin-top: 12px; font-size: 1.08rem; color: var(--muted); }
+
+h2 { font: 500 1.35rem/1.25 var(--body); margin: 0 0 4px; letter-spacing: -0.005em; text-wrap: balance; }
+.sec { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.sec > .mt { margin-bottom: 14px; }
+
+/* cases */
+.case { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; padding: 22px 0 26px; border-bottom: 1px solid var(--rule); }
+.case:last-child { border-bottom: 0; }
+.no { font: italic 1.05rem/1.3 var(--read); color: var(--muted); padding-top: 3px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .84rem; color: var(--muted); margin-bottom: 12px; }
+.meta span + span::before { content: "·"; margin-right: 10px; }
+.what { font: 1.04rem/1.65 var(--read); max-width: 62ch; }
+.lab { display: block; font-size: .78rem; color: var(--muted); margin: 16px 0 6px; letter-spacing: .02em; }
+.pts { margin: 0; padding: 0; list-style: none; max-width: 64ch; display: flex; flex-direction: column; gap: 6px; }
+.pts li { padding-left: 16px; position: relative; }
+.pts li::before { content: "—"; position: absolute; left: 0; color: var(--muted); }
+.status { display: inline-block; margin-top: 14px; font-size: .86rem; background: var(--marker); padding: 1px 6px; }
+.act { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-weight: 500; }
+.act a { text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+.act a.sec-l { font-weight: 400; border-bottom-color: var(--rule); }
+.act a:hover { border-bottom-color: var(--muted); }
+
+/* experience */
+.xp { margin: 0; padding: 0; list-style: none; }
+.xp li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 16px; padding: 9px 0; border-bottom: 1px dotted var(--rule); }
+.xp li:last-child { border-bottom: 0; }
+.yr { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.xp b { font-weight: 500; }
+.xp .d { color: var(--muted); font-size: .92rem; }
+
+.ft { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 16px 0 0; border-top: 1px solid var(--rule); font-size: .84rem; color: var(--muted); }
+.ft a { color: var(--muted); }
+
+@media (max-width: 760px) {
+  .page { padding: 0 18px 32px; }
+  .hd { flex-wrap: wrap; gap: 6px 16px; }
+  .nav { margin-left: 0; width: 100%; }
+  .bd { grid-template-columns: 1fr; }
+  .mn { padding: 22px 0; }
+  .mg { border-left: 0; border-top: 1px solid var(--rule); padding: 20px 0; order: -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .mg > div, .mg > div + div { margin: 0 0 14px; }
+  .lead { font-size: 1.1rem; }
+  .case { grid-template-columns: 1fr; }
+  .no { margin-bottom: 4px; }
+  .xp li { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hd">
+    <a class="title" href="./">Tatiana Armina</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="bd">
+    <main class="mn">
+
+      <p class="lead">Copywriter and editor in Berlin. I write commercial pages and SEO articles in English and Russian, plan the structure of a landing page and build it in HTML.</p>
+      <p class="lead">I check every price, date and claim against a source before it goes on a page.</p>
+
+      <section class="sec" id="work" aria-labelledby="work-h">
+        <p class="mt" id="work-h">Work</p>
+
+        <article class="case">
+          <span class="no">01</span>
+          <div>
+            <h2>Totoka — landing page for a Korean skincare store in Berlin</h2>
+            <p class="meta"><span>Commercial page</span><span>2026</span><span>Copy, structure, design</span></p>
+            <p class="what">The home page of a K-beauty shop in Prenzlauer Berg. It has to work for two readers at once: someone new to Korean skincare who does not know where to start, and a local customer who could walk into the store.</p>
+            <span class="lab">What the page does</span>
+            <ul class="pts">
+              <li>Gives beginners one entry point: a three-step starter kit — cleanser, essence, moisturiser.</li>
+              <li>Gives locals a reason to visit: a free skin analysis in the store on Knaackstraße.</li>
+              <li>Backs the word “curated” with a checkable method: every product is scored in the Yuka ingredient app.</li>
+            </ul>
+            <span class="status">Concept and copy, currently being rolled out on totoka.shop</span>
+            <p class="act"><a href="totoka/">Open page</a><a class="sec-l" href="files/totoka.pdf">PDF</a></p>
+          </div>
+        </article>
+
+        <article class="case">
+          <span class="no">02</span>
+          <div>
+            <h2>ELANO — landing page for an AI assistant for hotels</h2>
+            <p class="meta"><span>B2B landing page</span><span>Copy, page structure</span><span>For a client, through an agency</span></p>
+            <p class="what">A page for hotel owners and managers about an assistant that handles bookings, changes and upsells in guests’ messengers, in 20+ languages.</p>
+            <span class="lab">What the copy does</span>
+            <ul class="pts">
+              <li>Speaks to the buyer, not the guest: the hotel’s time, revenue and costs.</li>
+              <li>Keeps claims to what the product does: no “zero errors”, no “ROI in weeks”.</li>
+            </ul>
+            <p class="act"><a href="elano/">Open page</a><a class="sec-l" href="files/elano.pdf">PDF</a></p>
+          </div>
+        </article>
+
+        <!--
+        ARTICLE — uncomment when /projects/winter-skin/ is ready
+
+        <article class="case">
+          <span class="no">03</span>
+          <div>
+            <h2>Hard water, dry radiators: a winter skincare guide for Berlin</h2>
+            <p class="meta"><span>SEO article</span><span>700 words</span><span>Copy, research</span></p>
+            <p class="what">An informational article tied to one city: what Berlin’s hard water and heated flats do to skin in winter, and a three-step routine.</p>
+            <span class="lab">What the article does</span>
+            <ul class="pts">
+              <li>Every figure links to its source: Berliner Wasserbetriebe, Umweltbundesamt, peer-reviewed studies.</li>
+              <li>Local detail beyond the city name: the water tower on Knaackstraße, Altbau flats, radiators.</li>
+              <li>No medical promises: a routine supports the skin, it does not treat it.</li>
+            </ul>
+            <p class="act"><a href="winter-skin/">Read article</a></p>
+          </div>
+        </article>
+        -->
+      </section>
+
+      <section class="sec" id="experience" aria-labelledby="xp-h">
+        <p class="mt" id="xp-h">Experience</p>
+        <ul class="xp">
+          <li><span class="yr">Since 2024</span><span><b>Psychological counsellor</b>, private practice<br><span class="d">Which is why I am careful about what a text promises.</span></span></li>
+          <li><span class="yr">2022 — 2023</span><span><b>Ad operations manager, Amity Digital</b>, Nicosia<br><span class="d">Campaigns for a New York agency, A/B tests, analytical reports.</span></span></li>
+          <li><span class="yr">2019 — 2022</span><span><b>Marketing manager, Green Air Care LLC</b>, USA<br><span class="d">Landing pages, case studies, newsletters and ad copy. Raised email open rate by 25% through segmentation and testing.</span></span></li>
+          <li><span class="yr">2015 — 2017</span><span><b>Bangkok and Moscow</b><br><span class="d">SEO at Convert Monster; product copy and collection launches at Aloha Gaia; marketing intern at GoWabi, a beauty-booking platform.</span></span></li>
+          <li><span class="yr">2013 — 2015</span><span><b>Publishing and editing</b><br><span class="d">Website editor at Dogswelcome; manuscript proofreading at Aspekt Press; press releases at AST.</span></span></li>
+        </ul>
+      </section>
+
+    </main>
+
+    <aside class="mg" id="contact" aria-label="Contact and details">
+      <div>
+        <p class="mt">Contact</p>
+        <ul>
+          <li><a href="mailto:taniaarmina@gmail.com">taniaarmina@gmail.com</a></li>
+          <li><a href="https://t.me/tanyafm">Telegram @tanyafm</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mt">Based in</p>
+        <p>Berlin, works remotely<br><span style="color:var(--muted)">10:00–18:00 CET</span></p>
+      </div>
+      <div>
+        <p class="mt">Languages</p>
+        <ul><li>English, C1</li><li>Russian, native</li><li>German, B1</li></ul>
+      </div>
+      <div>
+        <p class="mt">Tools</p>
+        <p>HTML and CSS, Figma, Google Ads, Omnisend, Brevo</p>
+      </div>
+      <div>
+        <p class="mt">Résumé</p>
+        <p><a href="files/tatiana-armina-cv.pdf">PDF, 1 page</a></p>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="ft">
+    <span>© 2026 Tatiana Armina</span>
+    <!-- <a href="/impressum/">Impressum</a> -->
+  </footer>
+
+</div>
+</body>
+</html>
