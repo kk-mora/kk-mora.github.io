@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>под взглядом — проективные карты</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --paper:#efe9dc; --ink:#231f1d; --muted:#7d746b; --rust:#b0522f; --line:#d3c9b8;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .12 0 0 0 0 .1 1.3 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+  color:var(--ink); font-family:var(--serif); font-size:17px; line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+header{padding:30px 0 10px}
+h1{font-weight:400;font-size:clamp(30px,4.4vw,48px);margin:0;letter-spacing:.01em}
+.sub{color:var(--muted);font-style:italic;margin-top:4px}
+
+.controls{position:sticky;top:0;z-index:20;background:rgba(239,233,220,.93);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border-bottom:1px solid var(--line)}
+.controls .wrap{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding-top:10px;padding-bottom:10px}
+.group{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.label{color:var(--muted);font-size:14px;font-style:italic;margin-right:6px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:999px;
+  padding:3px 11px;cursor:pointer;font-size:16px;line-height:1.35}
+button:hover{border-color:var(--line)}
+button:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--ink)}
+.spacer{flex:1}
+
+.hint{color:var(--muted);font-style:italic;font-size:15px;min-height:1.4em;margin:14px 0 8px}
+.hint .flash{color:var(--rust)}
+
+/* card */
+.card{position:relative;display:block;padding:0;border:0;border-radius:3px;background:none;cursor:pointer;
+  aspect-ratio:2/3;perspective:1200px;width:100%}
+.card:hover{border-color:transparent}
+.card .inner{position:absolute;inset:0;transition:transform .55s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.card.down .inner{transform:rotateY(180deg)}
+.card .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(40,30,20,.18),0 4px 14px rgba(40,30,20,.10)}
+.card .face img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.card .back{transform:rotateY(180deg)}
+
+/* table */
+.table{position:relative;min-height:340px;border:1px dashed var(--line);border-radius:6px;margin-bottom:26px}
+.table.slots{display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,40px);padding:26px 16px;flex-wrap:nowrap}
+.table.slots.one .card{width:min(300px,62vw)}
+.table.slots.three .card{width:min(230px,28vw)}
+.slot{border:1px dashed var(--line);border-radius:3px;aspect-ratio:2/3}
+.table.slots.one .slot{width:min(300px,62vw)}
+.table.slots.three .slot{width:min(230px,28vw)}
+.table.free{height:min(66vh,720px);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.table.free .card{position:absolute;width:clamp(96px,13vw,160px);touch-action:none}
+.table.free .card.dragging{cursor:grabbing}
+.table.free .card.dragging .face{box-shadow:0 8px 28px rgba(40,30,20,.28)}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-style:italic;pointer-events:none;text-align:center;padding:20px}
+
+/* deck */
+.deckhead{display:flex;align-items:baseline;gap:14px;margin:0 0 10px}
+.deckhead h2{font-weight:400;font-size:20px;margin:0}
+.deckhead .count{color:var(--muted);font-style:italic;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;padding-bottom:30px}
+.grid .card.taken{opacity:.13;pointer-events:none}
+.stackwrap{display:flex;justify-content:center;padding:10px 0 40px}
+.stack{position:relative;width:min(200px,46vw);aspect-ratio:2/3;border:0;padding:0;background:none;border-radius:3px}
+.stack:hover{border-color:transparent}
+.stack img{position:absolute;inset:0;width:100%;height:100%;border-radius:3px;box-shadow:0 1px 2px rgba(40,30,20,.2),0 4px 12px rgba(40,30,20,.1)}
+.stack img:nth-child(1){transform:translate(8px,8px) rotate(2.2deg)}
+.stack img:nth-child(2){transform:translate(4px,3px) rotate(-1.4deg)}
+.stack:hover img:nth-child(3){transform:translateY(-4px)}
+.stack img:nth-child(3){transition:transform .2s}
+.stack[disabled]{opacity:.3;cursor:default}
+
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(236,230,217,.97);display:none;
+  align-items:center;justify-content:center;gap:clamp(18px,4vw,56px);padding:24px;flex-wrap:wrap}
+.viewer.open{display:flex}
+.viewer .big{height:min(84vh,calc(92vw * 1.5));aspect-ratio:2/3;max-width:92vw;box-shadow:0 2px 4px rgba(40,30,20,.2),0 12px 40px rgba(40,30,20,.18);border-radius:3px;display:block}
+.viewer .side{max-width:360px;display:flex;flex-direction:column;gap:18px}
+.viewer .num{color:var(--muted);font-style:italic}
+.q{font-size:clamp(20px,2.2vw,26px);line-height:1.3;min-height:3.9em}
+.qnav{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}
+.viewer .actions{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:760px){
+  .viewer{flex-direction:column;justify-content:flex-start;overflow:auto}
+  .viewer .big{height:auto;width:min(86vw,420px)}
+  .viewer .side{max-width:86vw}
+  .q{min-height:0}
+}
+
+@media (max-width:760px){.controls{position:static}}
+footer{color:var(--muted);font-size:14px;font-style:italic;padding:10px 0 40px;border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>под взглядом</h1>
+  <div class="sub">проективные карты · 48 карт</div>
+</header>
+
+<nav class="controls" aria-label="управление колодой">
+  <div class="wrap">
+    <div class="group" role="group" aria-label="режим">
+      <span class="label">режим</span>
+      <button data-mode="open" aria-pressed="true">открыто</button>
+      <button data-mode="blind" aria-pressed="false">вслепую</button>
+    </div>
+    <div class="group" role="group" aria-label="раскладка">
+      <span class="label">раскладка</span>
+      <button data-layout="one" aria-pressed="false">одна</button>
+      <button data-layout="three" aria-pressed="true">три</button>
+      <button data-layout="free" aria-pressed="false">стол</button>
+    </div>
+    <div class="group">
+      <button id="qToggle" aria-pressed="false">вопросы</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="group">
+      <button id="shuffle">перемешать</button>
+      <button id="clear">убрать со стола</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <section id="table" class="table" aria-label="стол"></section>
+  <section id="deck" aria-label="колода"></section>
+</main>
+
+<footer class="wrap">
+  идея, сюжеты и редактура — @tanyafm, изображения созданы с помощью Claude.<br>страница ничего не сохраняет и никуда не отправляет.
+</footer>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="карта крупно">
+  <img class="big" id="bigImg" alt="">
+  <div class="side">
+    <div class="num" id="bigNum"></div>
+    <div id="qBox" hidden>
+      <div class="q" id="qText"></div>
+      <div class="qnav">
+        <button id="qPrev" aria-label="предыдущий вопрос">←</button>
+        <span id="qCount"></span>
+        <button id="qNext" aria-label="следующий вопрос">→</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="returnCard">вернуть в колоду</button>
+      <button id="closeViewer">закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const N = 48;
+const pad = n => String(n).padStart(2,'0');
+const CARD_URL = {}, FULL_URL = {};
+for(let n=1;n<=N;n++){ CARD_URL[n]=`cards/thumbs/${pad(n)}.jpg`; FULL_URL[n]=`cards/${pad(n)}.jpg`; }
+const BACK_URL = 'cards/thumbs/back.jpg';
+function shuffleWith(arr,R){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ============================================================
+   колода
+   ============================================================ */
+
+const QUESTIONS = [
+  'что я вижу первым?',
+  'что я замечаю на краю, почти незаметно?',
+  'откуда здесь смотрят? и смотрят ли вообще?',
+  'где на этой карте я?',
+  'что происходит в теле, пока я смотрю?',
+  'куда мне хочется отвести глаза?',
+  'что изменится, если на это никто не смотрит?',
+  'если бы я был(а) этим пятном, что бы я сказал(а)?',
+  'чего здесь не хватает?',
+  'как близко я хочу держать эту карту?'
+];
+const CAP = {one:1, three:3, free:16};
+const ALL = [...Array(N)].map((_,i)=>i+1);
+const rnd = arr => shuffleWith(arr, Math.random);
+
+const st = {
+  mode:'open', layout:'three', questions:false,
+  table:[],               // {n, up, fx, fy, z}
+  gridOrder: rnd(ALL),
+  deck: rnd(ALL),         // для режима вслепую: сверху — последний элемент
+  viewing:null, qi:0, z:1
+};
+
+const $ = s => document.querySelector(s);
+const tableEl=$('#table'), deckEl=$('#deck'), hintEl=$('#hint');
+const onTable = n => st.table.some(t=>t.n===n);
+
+function setHint(text, flash){
+  hintEl.innerHTML = flash ? `<span class="flash">${text}</span>` : text;
+}
+function baseHint(){
+  if(st.mode==='open') return st.layout==='free'
+    ? 'выбрать карту в колоде — она ляжет на стол. карты на столе можно двигать. нажать на карту — открыть крупно.'
+    : 'выбрать карту в колоде — она ляжет на стол. нажать на карту на столе — открыть крупно.';
+  return 'нажать на колоду — карта ляжет рубашкой вверх. нажать на неё — перевернуть, ещё раз — открыть крупно.';
+}
+let flashT=null;
+function flash(text){ setHint(text,true); clearTimeout(flashT); flashT=setTimeout(()=>setHint(baseHint()),2600); }
+
+function cardEl(n, up){
+  const b=document.createElement('button');
+  b.className='card'+(up?'':' down'); b.dataset.n=n;
+  b.setAttribute('aria-label', up?`карта ${n}`:'карта рубашкой вверх');
+  b.innerHTML=`<div class="inner"><div class="face front"><img alt="" src="${CARD_URL[n]}" loading="lazy" decoding="async" draggable="false"></div><div class="face back"><img alt="" src="${BACK_URL}" draggable="false"></div></div>`;
+  return b;
+}
+
+function placeFree(t){
+  const k=st.table.length;
+  t.fx = .06 + (k%6)*.145 + Math.random()*.03;
+  t.fy = .06 + Math.floor(k/6)*.30 + Math.random()*.05;
+}
+
+function put(n, up){
+  const cap=CAP[st.layout];
+  if(st.table.length>=cap){
+    if(st.layout==='one'){ toDeck(st.table[0].n); }
+    else { flash(st.layout==='three'?'на столе уже три карты. убрать одну или выбрать «стол».':'стол заполнен.'); return false; }
+  }
+  const t={n, up, z:++st.z}; placeFree(t); st.table.push(t);
+  st.deck=st.deck.filter(x=>x!==n);
+  return true;
+}
+function toDeck(n){
+  st.table=st.table.filter(t=>t.n!==n);
+  if(!st.deck.includes(n)){ const i=Math.floor(Math.random()*(st.deck.length+1)); st.deck.splice(i,0,n); }
+}
+
+function renderTable(){
+  tableEl.className='table '+(st.layout==='free'?'free':'slots '+st.layout);
+  tableEl.innerHTML='';
+  if(st.layout==='free'){
+    st.table.forEach(t=>{
+      const el=cardEl(t.n,t.up);
+      el.style.left=(t.fx*100)+'%'; el.style.top=(t.fy*100)+'%'; el.style.zIndex=t.z;
+      bindFree(el,t); tableEl.appendChild(el);
+    });
+    if(!st.table.length) tableEl.insertAdjacentHTML('beforeend','<div class="empty">стол пуст</div>');
+  } else {
+    const cap=CAP[st.layout];
+    for(let i=0;i<cap;i++){
+      const t=st.table[i];
+      if(t){ const el=cardEl(t.n,t.up); el.addEventListener('click',()=>tapTable(t,el)); tableEl.appendChild(el); }
+      else { const s=document.createElement('div'); s.className='slot'; tableEl.appendChild(s); }
+    }
+  }
+}
+
+function renderDeck(){
+  deckEl.innerHTML='';
+  const head=document.createElement('div'); head.className='deckhead';
+  if(st.mode==='open'){
+    head.innerHTML=`<h2>колода</h2><span class="count">${N-st.table.length} из ${N}</span>`;
+    deckEl.appendChild(head);
+    const g=document.createElement('div'); g.className='grid';
+    st.gridOrder.forEach(n=>{
+      const el=cardEl(n,true);
+      if(onTable(n)){ el.classList.add('taken'); el.tabIndex=-1; }
+      el.addEventListener('click',()=>{ if(put(n,true)) render(); });
+      g.appendChild(el);
+    });
+    deckEl.appendChild(g);
+  } else {
+    head.innerHTML=`<h2>колода</h2><span class="count">в колоде ${st.deck.length}</span>`;
+    deckEl.appendChild(head);
+    const w=document.createElement('div'); w.className='stackwrap';
+    const b=document.createElement('button'); b.className='stack'; b.setAttribute('aria-label','вытянуть карту');
+    b.innerHTML=`<img alt="" src="${BACK_URL}"><img alt="" src="${BACK_URL}"><img alt="" src="${BACK_URL}">`;
+    if(!st.deck.length) b.disabled=true;
+    b.addEventListener('click',()=>{ const n=st.deck[st.deck.length-1]; if(n && put(n,false)) render(); });
+    w.appendChild(b); deckEl.appendChild(w);
+  }
+}
+
+function render(){ renderTable(); renderDeck(); syncButtons(); setHint(baseHint()); }
+
+function syncButtons(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));
+  document.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layout===st.layout));
+  $('#qToggle').setAttribute('aria-pressed',st.questions);
+}
+
+function tapTable(t, el){
+  if(!t.up){ t.up=true; el.classList.remove('down'); el.setAttribute('aria-label',`карта ${t.n}`); return; }
+  openViewer(t.n);
+}
+
+function bindFree(el,t){
+  let sx,sy,ox,oy,moved=false,active=false;
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0) return;
+    e.preventDefault();
+    active=true; moved=false; sx=e.clientX; sy=e.clientY;
+    const r=tableEl.getBoundingClientRect(); ox=t.fx*r.width; oy=t.fy*r.height;
+    t.z=++st.z; el.style.zIndex=t.z; el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!active) return;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(!moved && Math.hypot(dx,dy)<5) return;
+    moved=true; el.classList.add('dragging');
+    const r=tableEl.getBoundingClientRect(), cw=el.offsetWidth, ch=el.offsetHeight;
+    const x=Math.min(Math.max(ox+dx,-cw*.4),r.width-cw*.6), y=Math.min(Math.max(oy+dy,-ch*.3),r.height-ch*.5);
+    t.fx=x/r.width; t.fy=y/r.height; el.style.left=(t.fx*100)+'%'; el.style.top=(t.fy*100)+'%';
+  });
+  const end=()=>{ if(!active) return; active=false; el.classList.remove('dragging'); if(!moved) tapTable(t,el); };
+  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',()=>{active=false;el.classList.remove('dragging');});
+  el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tapTable(t,el);} });
+}
+
+/* --- крупный показ --- */
+const viewer=$('#viewer');
+let lastFocus=null;
+function openViewer(n){
+  st.viewing=n; st.qi=0; lastFocus=document.activeElement;
+  $('#bigImg').src=FULL_URL[n]; $('#bigImg').alt=`карта ${n}`;
+  $('#bigNum').textContent=`карта ${n} из ${N}`;
+  $('#qBox').hidden=!st.questions; showQ();
+  viewer.classList.add('open'); $('#closeViewer').focus();
+}
+function closeViewer(){ viewer.classList.remove('open'); st.viewing=null; if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+function showQ(){ $('#qText').textContent=QUESTIONS[st.qi]; $('#qCount').textContent=`${st.qi+1} / ${QUESTIONS.length}`; }
+$('#qPrev').onclick=()=>{ st.qi=(st.qi-1+QUESTIONS.length)%QUESTIONS.length; showQ(); };
+$('#qNext').onclick=()=>{ st.qi=(st.qi+1)%QUESTIONS.length; showQ(); };
+$('#closeViewer').onclick=closeViewer;
+$('#returnCard').onclick=()=>{ const n=st.viewing; closeViewer(); toDeck(n); render(); };
+viewer.addEventListener('click',e=>{ if(e.target===viewer) closeViewer(); });
+document.addEventListener('keydown',e=>{
+  if(!viewer.classList.contains('open')) return;
+  if(e.key==='Escape') closeViewer();
+  if(st.questions && e.key==='ArrowRight') $('#qNext').click();
+  if(st.questions && e.key==='ArrowLeft') $('#qPrev').click();
+});
+
+/* --- управление --- */
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ st.mode=b.dataset.mode; render(); });
+document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{
+  st.layout=b.dataset.layout;
+  while(st.table.length>CAP[st.layout]) toDeck(st.table[st.table.length-1].n);
+  if(st.layout==='free'){ const tmp=st.table; st.table=[]; tmp.forEach(t=>{ placeFree(t); st.table.push(t); }); }
+  render();
+});
+$('#qToggle').onclick=()=>{ st.questions=!st.questions; syncButtons(); };
+$('#shuffle').onclick=()=>{ st.gridOrder=rnd(ALL); st.deck=rnd(st.deck); render(); flash('колода перемешана'); };
+$('#clear').onclick=()=>{ st.table.slice().forEach(t=>toDeck(t.n)); render(); };
+
+render();
+
+})();
+</script>
+</body>
+</html>
